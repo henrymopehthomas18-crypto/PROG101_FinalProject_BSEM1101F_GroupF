@@ -1,0 +1,233 @@
+// CatchLink SL - Pseudocode (PROG101 Final Project)
+
+START PROGRAM CatchLinkSL
+  CONSTANT MAX_ROUNDS = 3
+  CONSTANT FRESH_LIMIT = 6
+  CONSTANT SELL_FAST_LIMIT = 12
+  CONSTANT MAX_ALERTS = 5
+  CALL InitialiseSystem()
+  SET running = TRUE
+  WHILE running = TRUE
+    DISPLAY "1 Register, 2 Landing Notice, 3 Respond to Offer, 4 Record Sale, 5 Site Report, 6 Exit"
+    INPUT choice
+    IF choice = 1 THEN
+      CALL RegisterUser()
+    ELSE IF choice = 2 THEN
+      CALL CreateLandingNotice()
+    ELSE IF choice = 3 THEN
+      INPUT noticeID
+      CALL NegotiatePrice(noticeID)
+    ELSE IF choice = 4 THEN
+      INPUT noticeID
+      CALL RecordSale(noticeID)
+    ELSE IF choice = 5 THEN
+      CALL GenerateSiteReport()
+    ELSE IF choice = 6 THEN
+      SET running = FALSE
+    ELSE
+      DISPLAY "Invalid choice"
+    ENDIF
+  ENDWHILE
+END PROGRAM
+
+FUNCTION RegisterUser()
+  INPUT fullName, phoneNumber, role, landingSite
+  IF fullName = "" OR phoneNumber = "" OR landingSite = "" THEN
+    DISPLAY "All fields are required"
+    RETURN FALSE
+  ENDIF
+  IF LENGTH(phoneNumber) <> 8 THEN
+    DISPLAY "Invalid phone number"
+    RETURN FALSE
+  ENDIF
+  IF phoneNumber EXISTS IN UserTable THEN
+    DISPLAY "Number already registered"
+    RETURN FALSE
+  ENDIF
+  IF role NOT IN ("FISHER", "BUYER", "PROCESSOR", "STORAGE", "SITE_AGENT") THEN
+    DISPLAY "Invalid role"
+    RETURN FALSE
+  ENDIF
+  SET userID = GenerateID()
+  SET pin = GeneratePIN()
+  SAVE user(userID, fullName, phoneNumber, role, landingSite, pin, "PENDING")
+  SEND SMS "Registered. Site agent will verify you." TO phoneNumber
+  RETURN TRUE
+ENDFUNCTION
+
+FUNCTION VerifyLogin(userID, pin)
+  IF userID NOT IN UserTable THEN RETURN FALSE
+  IF UserTable[userID].status <> "VERIFIED" THEN RETURN FALSE
+  IF UserTable[userID].pin = pin THEN RETURN TRUE
+  RETURN FALSE
+ENDFUNCTION
+
+FUNCTION CreateLandingNotice()
+  INPUT fisherID, pin
+  IF VerifyLogin(fisherID, pin) = FALSE THEN
+    DISPLAY "Login failed"
+    RETURN
+  ENDIF
+  INPUT landingSite, species, estimatedKg, hoursAtSea, iceUsed
+  IF estimatedKg <= 0 OR hoursAtSea < 0 THEN
+    DISPLAY "Invalid quantity or time"
+    RETURN
+  ENDIF
+  SET freshClass = AssessFreshness(species, hoursAtSea, iceUsed)
+  SET noticeID = GenerateID()
+  SAVE notice(noticeID, fisherID, landingSite, species, estimatedKg, freshClass, "OPEN")
+  CALL MatchBuyers(noticeID)
+  CALL AllocateColdChain(noticeID)
+  SEND SMS "Notice " + noticeID + " class " + freshClass TO fisherID
+ENDFUNCTION
+
+FUNCTION AssessFreshness(species, hoursAtSea, iceUsed)
+  SET effectiveHours = hoursAtSea
+  IF iceUsed = "N" THEN
+    SET effectiveHours = hoursAtSea * 1.5
+  ENDIF
+  IF species IN ("BONGA", "HERRING") THEN
+    SET effectiveHours = effectiveHours + 2
+  ENDIF
+  IF effectiveHours <= FRESH_LIMIT THEN
+    RETURN "A-FRESH"
+  ELSE IF effectiveHours <= SELL_FAST_LIMIT THEN
+    RETURN "B-SELL-FAST"
+  ELSE
+    RETURN "C-PROCESS-NOW"
+  ENDIF
+ENDFUNCTION
+
+FUNCTION MatchBuyers(noticeID)
+  LOAD notice WHERE ID = noticeID
+  SET matchList = EMPTY
+  FOR EACH buyer IN BuyerTable
+    IF buyer.status = "ACTIVE" AND buyer.site = notice.landingSite THEN
+      IF notice.freshClass = "C-PROCESS-NOW" THEN
+        IF buyer.role = "PROCESSOR" THEN
+          ADD buyer TO matchList
+        ENDIF
+      ELSE
+        ADD buyer TO matchList
+      ENDIF
+    ENDIF
+  ENDFOR
+  IF matchList IS EMPTY THEN
+    SEND SMS "No buyer found for notice " + noticeID TO site agent
+    RETURN
+  ENDIF
+  SORT matchList BY buyer.rating DESCENDING
+  SET alerts = MIN(LENGTH(matchList), MAX_ALERTS)
+  FOR i = 1 TO alerts
+    SEND SMS (species, estimatedKg, freshClass) TO matchList[i]
+  ENDFOR
+ENDFUNCTION
+
+FUNCTION NegotiatePrice(noticeID)
+  LOAD notice WHERE ID = noticeID
+  INPUT askingPrice, floorPrice
+  IF floorPrice <= 0 OR floorPrice > askingPrice THEN
+    DISPLAY "Invalid prices"
+    RETURN FALSE
+  ENDIF
+  SET round = 1
+  SET agreed = FALSE
+  WHILE round <= MAX_ROUNDS AND agreed = FALSE
+    RECEIVE buyerID, offer
+    IF offer >= askingPrice THEN
+      SET finalPrice = offer
+      SET agreed = TRUE
+    ELSE IF offer >= floorPrice THEN
+      SET counter = ROUND((askingPrice + offer) / 2)
+      SEND counter TO buyerID
+      RECEIVE reply
+      IF reply = "YES" THEN
+        SET finalPrice = counter
+        SET agreed = TRUE
+      ENDIF
+    ELSE
+      SEND SMS "Offer below minimum price" TO buyerID
+    ENDIF
+    SET round = round + 1
+  ENDWHILE
+  IF agreed = TRUE THEN
+    UPDATE notice SET status = "AGREED", price = finalPrice, buyer = buyerID
+    SEND SMS "Deal agreed at " + finalPrice + " per kg" TO fisher AND buyerID
+  ELSE
+    UPDATE notice SET status = "OPEN"
+    SEND SMS "No deal after 3 offers. Other buyers alerted." TO fisher
+    CALL MatchBuyers(noticeID)
+  ENDIF
+  RETURN agreed
+ENDFUNCTION
+
+FUNCTION AllocateColdChain(noticeID)
+  LOAD notice WHERE ID = noticeID
+  SET reserved = FALSE
+  FOR EACH provider IN ProviderTable
+    IF provider.site = notice.landingSite AND provider.availableKg >= notice.estimatedKg THEN
+      SET provider.availableKg = provider.availableKg - notice.estimatedKg
+      SAVE reservation(noticeID, provider.ID)
+      SEND SMS "Ice or cold space reserved at " + provider.name TO fisher
+      SET reserved = TRUE
+      BREAK
+    ENDIF
+  ENDFOR
+  IF reserved = FALSE THEN
+    IF notice.freshClass = "C-PROCESS-NOW" THEN
+      SEND SMS "No storage. Take fish to a smoking or salting processor." TO fisher
+    ELSE
+      SEND SMS "No storage. Sell fresh immediately." TO fisher
+    ENDIF
+  ENDIF
+ENDFUNCTION
+
+FUNCTION RecordSale(noticeID)
+  LOAD notice WHERE ID = noticeID
+  INPUT soldKg, spoiledKg
+  IF soldKg < 0 OR spoiledKg < 0 OR (soldKg + spoiledKg) > notice.estimatedKg * 1.2 THEN
+    DISPLAY "Quantities do not match the landing notice"
+    RETURN
+  ENDIF
+  SET totalValue = soldKg * notice.price
+  IF (soldKg + spoiledKg) > 0 THEN
+    SET lossRate = (spoiledKg / (soldKg + spoiledKg)) * 100
+  ELSE
+    SET lossRate = 0
+  ENDIF
+  SAVE sale(noticeID, soldKg, spoiledKg, totalValue, lossRate, TODAY)
+  UPDATE buyer SET rating = rating + 1
+  RELEASE reservation FOR noticeID
+  UPDATE notice SET status = "CLOSED"
+  DISPLAY "Sale recorded. Total value: " + totalValue + ". Loss rate: " + lossRate + "%"
+ENDFUNCTION
+
+FUNCTION GenerateSiteReport()
+  INPUT siteName, startDate, endDate
+  SET totalLanded = 0
+  SET totalSpoiled = 0
+  SET totalValue = 0
+  FOR EACH record IN SalesTable
+    IF record.site = siteName AND record.date >= startDate AND record.date <= endDate THEN
+      SET totalLanded = totalLanded + record.soldKg + record.spoiledKg
+      SET totalSpoiled = totalSpoiled + record.spoiledKg
+      SET totalValue = totalValue + record.totalValue
+    ENDIF
+  ENDFOR
+  IF totalLanded > 0 THEN
+    SET lossRate = (totalSpoiled / totalLanded) * 100
+  ELSE
+    SET lossRate = 0
+  ENDIF
+  DISPLAY siteName, totalLanded, totalSpoiled, lossRate, totalValue
+ENDFUNCTION
+
+FUNCTION ExportOpenData(startDate, endDate)
+  SET exportList = EMPTY
+  FOR EACH record IN SalesTable
+    IF record.date >= startDate AND record.date <= endDate THEN
+      ADD (site, species, soldKg, spoiledKg, price, date) TO exportList
+    ENDIF
+  ENDFOR
+  SAVE exportList AS "open_data.csv"
+ENDFUNCTION
