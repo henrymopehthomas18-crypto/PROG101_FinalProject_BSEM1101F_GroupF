@@ -1,0 +1,65 @@
+<?xml version="1.0"?>
+<flowgorithm fileversion="4.2">
+    <attributes>
+        <attribute name="name" value="figure1_MainProgram.fprg."/>
+        <attribute name="authors" value="user"/>
+        <attribute name="about" value=""/>
+        <attribute name="saved" value="2026-12-02 10:07:13 AM"/>
+        <attribute name="created" value="dXNlcjtERVNLVE9QLUI1UzMyVlQ7MjAyNi0xMi0wMjswOTozNjoyOCBBTTsyNzc1"/>
+        <attribute name="edited" value="dXNlcjtERVNLVE9QLUI1UzMyVlQ7MjAyNi0xMi0wMjsxMDowNzoxMyBBTTsxOzI4Njc="/>
+    </attributes>
+    <function name="Main" type="None" variable="">
+        <parameters/>
+        <body>
+            <declare name="choice" type="Integer" array="False" size=""/>
+            <declare name="running" type="Boolean" array="False" size=""/>
+            <declare name="noticeID" type="String" array="False" size=""/>
+            <assign variable="running" expression="true"/>
+            <while expression="running == true">
+                <output expression="&quot;1 Register, 2 Landing Notice, 3 Respond to Offer, 4 Record Sale, 5 Site Report, 6 Exit&quot;" newline="True"/>
+                <input variable="choice"/>
+                <if expression="choice == 1">
+                    <then>
+                        <output expression="&quot;RegisterUser called&quot;" newline="True"/>
+                    </then>
+                    <else>
+                        <if expression="choice == 2">
+                            <then>
+                                <output expression="&quot;CreateLandingNotice called&quot;" newline="True"/>
+                            </then>
+                            <else>
+                                <if expression="choice == 3">
+                                    <then>
+                                        <output expression="&quot;Enter notice ID&quot;" newline="True"/>
+                                        <input variable="noticeID"/>
+                                        <output expression="&quot;NegotiatePrice called for &quot; &amp; noticeID" newline="True"/>
+                                    </then>
+                                    <else>
+                                        <if expression="choice == 4">
+                                            <then>
+                                                <output expression="&quot;Enter notice ID&quot;" newline="True"/>
+                                                <input variable="noticeID"/>
+                                                <output expression="&quot;RecordSale called for &quot; &amp; noticeID" newline="True"/>
+                                            </then>
+                                            <else>
+                                                <if expression="choice == 5">
+                                                    <then>
+                                                        <assign variable="running" expression="false"/>
+                                                        <output expression="&quot;Goodbye&quot;" newline="True"/>
+                                                    </then>
+                                                    <else>
+                                                        <output expression="&quot;Invalid choice&quot;" newline="True"/>
+                                                    </else>
+                                                </if>
+                                            </else>
+                                        </if>
+                                    </else>
+                                </if>
+                            </else>
+                        </if>
+                    </else>
+                </if>
+            </while>
+        </body>
+    </function>
+</flowgorithm>
