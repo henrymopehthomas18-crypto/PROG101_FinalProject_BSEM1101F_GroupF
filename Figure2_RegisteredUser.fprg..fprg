@@ -1,0 +1,70 @@
+<?xml version="1.0"?>
+<flowgorithm fileversion="4.2">
+    <attributes>
+        <attribute name="name" value="Figure2_RegisteredUser.fprg."/>
+        <attribute name="authors" value="user"/>
+        <attribute name="about" value=""/>
+        <attribute name="saved" value="2026-11-28 03:23:37 PM"/>
+        <attribute name="created" value="dXNlcjtERVNLVE9QLUI1UzMyVlQ7MjAyNi0xMS0yODswMjoyODozOCBQTTsyNzky"/>
+        <attribute name="edited" value="dXNlcjtERVNLVE9QLUI1UzMyVlQ7MjAyNi0xMS0yODswMzoyMzozNyBQTTsxOzI4OTU="/>
+    </attributes>
+    <function name="Main" type="None" variable="">
+        <parameters/>
+        <body>
+            <declare name="result" type="Boolean" array="False" size=""/>
+            <assign variable="result" expression="registereduser()"/>
+            <output expression="&quot;Success: &quot; &amp; result" newline="True"/>
+        </body>
+    </function>
+    <function name="registeredUser" type="Boolean" variable="registered">
+        <parameters/>
+        <body>
+            <declare name="fullName" type="String" array="False" size=""/>
+            <declare name="phoneNumber" type="String" array="False" size=""/>
+            <declare name="landingSite" type="String" array="False" size=""/>
+            <declare name="role" type="String" array="False" size=""/>
+            <declare name="existingPhone" type="String" array="False" size=""/>
+            <declare name="registered" type="Boolean" array="False" size=""/>
+            <assign variable="registered" expression="false"/>
+            <assign variable="existingPhone" expression="&quot;76123456&quot;"/>
+            <output expression="&quot;Enter full name&quot;" newline="True"/>
+            <input variable="fullName"/>
+            <output expression="&quot;Enter phone number&quot;" newline="True"/>
+            <input variable="phoneNumber"/>
+            <output expression="&quot;Enter role&quot;" newline="True"/>
+            <input variable="role"/>
+            <output expression="&quot;Enter landing site&quot;" newline="True"/>
+            <input variable="landingSite"/>
+            <if expression="fullName == &quot;&quot; or phoneNumber == &quot;&quot; or landingSite == &quot;&quot;">
+                <then>
+                    <output expression="&quot;All fields are required&quot;" newline="True"/>
+                </then>
+                <else>
+                    <if expression="Len(phoneNumber) != 8">
+                        <then>
+                            <output expression="&quot;Invalid phone number&quot;" newline="True"/>
+                        </then>
+                        <else>
+                            <if expression="phoneNumber == existingPhone">
+                                <then>
+                                    <output expression="&quot;Number already registered&quot;" newline="True"/>
+                                </then>
+                                <else>
+                                    <if expression="role == &quot;FISHER&quot; or role == &quot;BUYER&quot; or role == &quot;PROCESSOR&quot; or role == &quot;SITE_AGENT&quot;">
+                                        <then>
+                                            <assign variable="registered" expression="true"/>
+                                            <output expression="&quot;Registered. Site agent will verify you.&quot;" newline="True"/>
+                                        </then>
+                                        <else>
+                                            <output expression="&quot;Invalid role&quot;" newline="True"/>
+                                        </else>
+                                    </if>
+                                </else>
+                            </if>
+                        </else>
+                    </if>
+                </else>
+            </if>
+        </body>
+    </function>
+</flowgorithm>
