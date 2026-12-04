@@ -25,11 +25,11 @@ Licence: Apache 2.0 (software), CC BY 4.0 (documentation). Aligned with the DPG 
 ## Team
 | Name | Student ID | Role |
 |---|---|---|
-| Henry Mopehthomas | [ID] | Project lead, flowchart designer and repository manager |
-| Foday Sorie Kargbo | [ID] | Problem and requirements analyst |
-| Mohamed Bashir Jalloh | [ID] | Algorithm and pseudocode designer |
-| Matthew Junior Boima | [ID] | Open source, DPG and SDG researcher |
-| Mariama Chutor Wan | [ID] | Report and presentation editor |
+| Henry Mopehthomas | [905006240] | Project lead, flowchart designer and repository manager |
+| Foday Sorie Kargbo | [905005895] | Problem and requirements analyst |
+| Mohamed Bashir Jalloh | [905006008] | Algorithm and pseudocode designer |
+| Matthew Junior Boima | [905005787] | Open source, DPG and SDG researcher |
+| Mariama Chutor Wan | [905006204] | Report and presentation editor |
 
 ## Contributing
 Open an issue or pull request. Fisheries experts, developers, translators and cooperatives are welcome.
