@@ -1,0 +1,60 @@
+<?xml version="1.0"?>
+<flowgorithm fileversion="4.2">
+    <attributes>
+        <attribute name="name" value="figure4_AssessFreshness"/>
+        <attribute name="authors" value="user"/>
+        <attribute name="about" value=""/>
+        <attribute name="saved" value="2026-11-26 03:36:27 PM"/>
+        <attribute name="created" value="dXNlcjtERVNLVE9QLUI1UzMyVlQ7MjAyNi0xMS0yNjswMjo1NDoxOCBQTTsyNzg3"/>
+        <attribute name="edited" value="dXNlcjtERVNLVE9QLUI1UzMyVlQ7MjAyNi0xMS0yNjswMzozNjoyNyBQTTsxOzI4OTY="/>
+    </attributes>
+    <function name="Main" type="None" variable="">
+        <parameters/>
+        <body>
+            <declare name="species" type="String" array="False" size=""/>
+            <declare name="hoursAtSea" type="Real" array="False" size=""/>
+            <declare name="iceUsed" type="String" array="False" size=""/>
+            <declare name="result" type="String" array="False" size=""/>
+            <output expression="&quot;Enter species (BONGA, HERRING or other)&quot;" newline="True"/>
+            <input variable="species"/>
+            <output expression="&quot;Enter hours at sea&quot;" newline="True"/>
+            <input variable="hoursAtSea"/>
+            <output expression="&quot;Was ice used? Y or N&quot;" newline="True"/>
+            <input variable="iceUsed"/>
+            <assign variable="result" expression="AssessFreshness(species, hoursAtSea, iceUsed)"/>
+            <output expression="&quot;Freshness class: &quot; &amp; result" newline="True"/>
+        </body>
+    </function>
+    <function name="AssessFreshness" type="String" variable="freshclass">
+        <parameters>
+            <parameter name="species" type="String" array="False"/>
+            <parameter name="hoursAtSea" type="Real" array="False"/>
+            <parameter name="iceUsed" type="String" array="False"/>
+        </parameters>
+        <body>
+            <declare name="effectiveHours" type="Real" array="False" size=""/>
+            <declare name="freshClass" type="String" array="False" size=""/>
+            <assign variable="effectiveHours" expression="hoursAtSea"/>
+            <if expression="iceUsed == &quot;N&quot;">
+                <then>
+                    <assign variable="effectiveHours" expression="hoursAtSea * 1.5"/>
+                </then>
+                <else/>
+            </if>
+            <if expression="effectiveHours &lt;= 6">
+                <then>
+                    <assign variable="freshClass" expression="&quot;A-FRESH&quot;"/>
+                </then>
+                <else/>
+            </if>
+            <if expression="effectiveHours &lt;= 12">
+                <then>
+                    <assign variable="freshClass" expression="&quot;B-SELL-FAST&quot;"/>
+                </then>
+                <else>
+                    <assign variable="freshClass" expression="&quot;C-PROCESS-NOW&quot;"/>
+                </else>
+            </if>
+        </body>
+    </function>
+</flowgorithm>
