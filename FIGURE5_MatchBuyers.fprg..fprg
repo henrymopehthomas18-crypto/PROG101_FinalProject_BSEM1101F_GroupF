@@ -1,0 +1,72 @@
+<?xml version="1.0"?>
+<flowgorithm fileversion="4.2">
+    <attributes>
+        <attribute name="name" value="FIGURE5_MatchBuyers.fprg."/>
+        <attribute name="authors" value="user"/>
+        <attribute name="about" value=""/>
+        <attribute name="saved" value="2026-12-02 09:14:43 PM"/>
+        <attribute name="created" value="dXNlcjtERVNLVE9QLUI1UzMyVlQ7MjAyNi0xMi0wMjswODozNDo1OCBQTTsyNzkw"/>
+        <attribute name="edited" value="dXNlcjtERVNLVE9QLUI1UzMyVlQ7MjAyNi0xMi0wMjswOToxNDo0MyBQTTsxOzI4OTE="/>
+    </attributes>
+    <function name="Main" type="None" variable="">
+        <parameters/>
+        <body>
+            <declare name="result" type="Boolean" array="False" size=""/>
+            <assign variable="result" expression="matchBuyers()"/>
+            <output expression="&quot;Matched: &quot; &amp; result" newline="True"/>
+        </body>
+    </function>
+    <function name="MatchBuyers" type="Boolean" variable="matched">
+        <parameters/>
+        <body>
+            <declare name="matched" type="Boolean" array="False" size=""/>
+            <declare name="landingSite" type="String" array="False" size=""/>
+            <declare name="freshClass" type="String" array="False" size=""/>
+            <declare name="buyerName" type="String" array="False" size=""/>
+            <declare name="buyerSite" type="String" array="False" size=""/>
+            <declare name="buyerRole" type="String" array="False" size=""/>
+            <declare name="buyerStatus" type="String" array="False" size=""/>
+            <declare name="count" type="Integer" array="False" size=""/>
+            <declare name="i" type="Integer" array="False" size=""/>
+            <declare name="matchCount" type="Integer" array="False" size=""/>
+            <declare name="maxAlerts" type="Integer" array="False" size=""/>
+            <declare name="eligible" type="Boolean" array="False" size=""/>
+            <assign variable="matched" expression="false"/>
+            <assign variable="matchCount" expression="0"/>
+            <assign variable="maxAlerts" expression="5"/>
+            <output expression="&quot;Enter landing site&quot;" newline="True"/>
+            <input variable="landingSite"/>
+            <output expression="&quot;Enter fresh class&quot;" newline="True"/>
+            <input variable="freshClass"/>
+            <output expression="&quot;How many buyers?&quot;" newline="True"/>
+            <input variable="count"/>
+            <for variable="i" start="1" end="count" direction="inc" step="1">
+                <output expression="&quot;Buyer name&quot;" newline="True"/>
+                <input variable="buyerName"/>
+                <output expression="&quot;Buyer site&quot;" newline="True"/>
+                <input variable="buyersite"/>
+                <output expression="&quot;Buyer role (BUYER or PROCESSOR)&quot;" newline="True"/>
+                <input variable="buyerRole"/>
+                <output expression="&quot;Buyer status (ACTIVE or INACTIVE)&quot;" newline="True"/>
+                <input variable="buyerStatus"/>
+                <assign variable="eligible" expression="false"/>
+                <if expression="buyerStatus == &quot;ACTIVE&quot; And buyerSite == landingSite And (freshClass != &quot;C-PROCESS-NOW&quot; or buyerRole == &quot;PROCESSOR&quot;)">
+                    <then>
+                        <assign variable="matchCount" expression="matchCount + 1"/>
+                        <output expression="&quot;SMS alert sent to &quot; &amp; buyerName" newline="True"/>
+                    </then>
+                    <else/>
+                </if>
+                <if expression="matchCount == 0">
+                    <then>
+                        <output expression="&quot;No buyer found. Site agent alerted.&quot;" newline="True"/>
+                    </then>
+                    <else>
+                        <assign variable="matched" expression="true"/>
+                        <output expression="&quot;Matching buyers found: &quot; &amp; matchCount" newline="True"/>
+                    </else>
+                </if>
+            </for>
+        </body>
+    </function>
+</flowgorithm>
