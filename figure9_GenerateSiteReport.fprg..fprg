@@ -1,0 +1,76 @@
+<?xml version="1.0"?>
+<flowgorithm fileversion="4.2">
+    <attributes>
+        <attribute name="name" value="figure9_GenerateSiteReport.fprg."/>
+        <attribute name="authors" value="user"/>
+        <attribute name="about" value=""/>
+        <attribute name="saved" value="2026-11-30 06:14:38 PM"/>
+        <attribute name="created" value="dXNlcjtERVNLVE9QLUI1UzMyVlQ7MjAyNi0xMS0zMDswNDoxNDo0NyBQTTsyNzgy"/>
+        <attribute name="edited" value="dXNlcjtERVNLVE9QLUI1UzMyVlQ7MjAyNi0xMS0zMDswNjoxNDozOCBQTTsxOzI4OTI="/>
+    </attributes>
+    <function name="Main" type="None" variable="">
+        <parameters/>
+        <body>
+            <declare name="result" type="Boolean" array="False" size=""/>
+            <assign variable="result" expression="GenerateSiteReport()"/>
+            <output expression="&quot;Reported: &quot; &amp; result" newline="True"/>
+        </body>
+    </function>
+    <function name="GenerateSiteReport" type="Boolean" variable="reported">
+        <parameters/>
+        <body>
+            <declare name="reported" type="Boolean" array="False" size=""/>
+            <declare name="totalSpoiled" type="Integer" array="False" size=""/>
+            <declare name="siteName" type="String" array="False" size=""/>
+            <declare name="recordSite" type="String" array="False" size=""/>
+            <declare name="count" type="Integer" array="False" size=""/>
+            <declare name="i" type="Integer" array="False" size=""/>
+            <declare name="soldKg" type="Real" array="False" size=""/>
+            <declare name="spoiledKg" type="Real" array="False" size=""/>
+            <declare name="price" type="Real" array="False" size=""/>
+            <declare name="totalLanded" type="Real" array="False" size=""/>
+            <declare name="totalValue" type="Real" array="False" size=""/>
+            <declare name="lossRate" type="Real" array="False" size=""/>
+            <assign variable="reported" expression="false"/>
+            <assign variable="totalLanded" expression="0"/>
+            <assign variable="totalSpoiled" expression="0"/>
+            <assign variable="totalValue" expression="0"/>
+            <output expression="&quot;Enter site name&quot;" newline="True"/>
+            <input variable="siteName"/>
+            <output expression="&quot;How many sales records?&quot;" newline="True"/>
+            <input variable="count"/>
+            <for variable="i" start="1" end="count" direction="inc" step="1">
+                <output expression="&quot;Record site&quot;" newline="True"/>
+                <input variable="recordSite"/>
+                <output expression="&quot;Sold Kg&quot;" newline="True"/>
+                <input variable="soldKg"/>
+                <output expression="&quot;spoiled Kg&quot;" newline="True"/>
+                <input variable="spoiledKg"/>
+                <output expression="&quot;price per Kg&quot;" newline="True"/>
+                <input variable="price"/>
+                <if expression="recordSite == siteName">
+                    <then>
+                        <assign variable="totalLanded" expression="totalLanded + soldKg + spoiledKg"/>
+                        <assign variable="totalSpoiled" expression="totalSpoiled + spoiledKg"/>
+                        <assign variable="totalValue" expression="totalValue + soldKg * price"/>
+                    </then>
+                    <else/>
+                </if>
+                <if expression="totalLanded &gt; 0">
+                    <then>
+                        <assign variable="lossRate" expression="(totalSpoiled / totalLanded) * 100"/>
+                    </then>
+                    <else>
+                        <assign variable="lossRate" expression="0"/>
+                    </else>
+                </if>
+                <output expression="&quot;Site: &quot; &amp; siteName" newline="True"/>
+                <output expression="&quot;Total landed: &quot; &amp; totalLanded" newline="True"/>
+                <output expression="&quot;Total spoiled: &quot; &amp; totalSpoiled" newline="True"/>
+                <output expression="&quot;Loss rate: &quot; &amp; lossRate &amp; &quot;%&quot;" newline="True"/>
+                <output expression="&quot;Total value: &quot; &amp; totalValue" newline="True"/>
+                <assign variable="reported" expression="true"/>
+            </for>
+        </body>
+    </function>
+</flowgorithm>
