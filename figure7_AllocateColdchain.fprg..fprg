@@ -1,0 +1,73 @@
+<?xml version="1.0"?>
+<flowgorithm fileversion="4.2">
+    <attributes>
+        <attribute name="name" value="figure7_AllocateColdchain.fprg."/>
+        <attribute name="authors" value="user"/>
+        <attribute name="about" value=""/>
+        <attribute name="saved" value="2026-12-02 07:22:19 AM"/>
+        <attribute name="created" value="dXNlcjtERVNLVE9QLUI1UzMyVlQ7MjAyNi0xMi0wMjswNjo0ODoxOCBBTTsyNzc0"/>
+        <attribute name="edited" value="dXNlcjtERVNLVE9QLUI1UzMyVlQ7MjAyNi0xMi0wMjswNzoyMjoxOSBBTTsxOzI4NzY="/>
+    </attributes>
+    <function name="Main" type="None" variable="">
+        <parameters/>
+        <body>
+            <declare name="result" type="Boolean" array="False" size=""/>
+            <assign variable="result" expression="AllocateColdChain()"/>
+            <output expression="&quot;Reserved: &quot; &amp; result" newline="True"/>
+        </body>
+    </function>
+    <function name="AllocateColdChain" type="Boolean" variable="reserved">
+        <parameters/>
+        <body>
+            <declare name="reserved" type="Boolean" array="False" size=""/>
+            <declare name="landingSite" type="String" array="False" size=""/>
+            <declare name="freshClass" type="String" array="False" size=""/>
+            <declare name="providerName" type="String" array="False" size=""/>
+            <declare name="count" type="Integer" array="False" size=""/>
+            <declare name="i" type="Integer" array="False" size=""/>
+            <declare name="estimatedKg" type="Real" array="False" size=""/>
+            <declare name="availableKg" type="Real" array="False" size=""/>
+            <declare name="providerSite" type="String" array="False" size=""/>
+            <assign variable="reserved" expression="false"/>
+            <assign variable="i" expression="1"/>
+            <output expression="&quot;Enter landing site&quot;" newline="True"/>
+            <input variable="landingSite"/>
+            <output expression="&quot;Enter estimated Kg&quot;" newline="True"/>
+            <input variable="estimatedKg"/>
+            <output expression="&quot;Enter fresh class (A-FRESH, B-SELL-FAST or C-PROCESS-NOW)&quot;" newline="True"/>
+            <input variable="freshClass"/>
+            <output expression="&quot;How many storage providers?&quot;" newline="True"/>
+            <input variable="count"/>
+            <while expression="i &lt;= count And reserved == false">
+                <output expression="&quot;Provider name&quot;" newline="True"/>
+                <input variable="providerName"/>
+                <output expression="&quot;Provider site&quot;" newline="True"/>
+                <input variable="providerSite"/>
+                <output expression="&quot;Available Kg&quot;" newline="True"/>
+                <input variable="availableKg"/>
+                <if expression="providerSite == landingSite And availableKg &gt;= estimatedKg">
+                    <then>
+                        <assign variable="availableKg" expression="availableKg - estimatedKg"/>
+                        <output expression="&quot;Ice or cold space reserved at &quot; &amp; providerName" newline="True"/>
+                        <assign variable="reserved" expression="true"/>
+                        <assign variable="i" expression="i + 1"/>
+                    </then>
+                    <else/>
+                </if>
+                <if expression="reserved == false">
+                    <then>
+                        <if expression="freshClass == &quot;C-PROCESS-NOW&quot;">
+                            <then>
+                                <output expression="&quot;No storage. Take fish to a smoking or salting processor.&quot;" newline="True"/>
+                            </then>
+                            <else>
+                                <output expression="&quot;No storage. Sell fresh immediately.&quot;" newline="True"/>
+                            </else>
+                        </if>
+                    </then>
+                    <else/>
+                </if>
+            </while>
+        </body>
+    </function>
+</flowgorithm>
