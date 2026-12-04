@@ -1,0 +1,111 @@
+<?xml version="1.0"?>
+<flowgorithm fileversion="4.2">
+    <attributes>
+        <attribute name="name" value="CatchLinkSL_Flowcharts.fprg."/>
+        <attribute name="authors" value="user"/>
+        <attribute name="about" value=""/>
+        <attribute name="saved" value="2026-11-28 05:59:14 PM"/>
+        <attribute name="created" value="dXNlcjtERVNLVE9QLUI1UzMyVlQ7MjAyNi0xMS0yODswNDo0MjoxNSBQTTsyNzg1"/>
+        <attribute name="edited" value="dXNlcjtERVNLVE9QLUI1UzMyVlQ7MjAyNi0xMS0yODswNTo1OToxNCBQTTsxOzI5MDE="/>
+    </attributes>
+    <function name="Main" type="None" variable="">
+        <parameters/>
+        <body>
+            <declare name="result" type="Boolean" array="False" size=""/>
+            <assign variable="result" expression="CreatLandingNotice()"/>
+            <output expression="&quot;Saved: &quot; &amp; result" newline="True"/>
+        </body>
+    </function>
+    <function name="AssessFreshness" type="String" variable="freshClass">
+        <parameters>
+            <parameter name="species" type="String" array="False"/>
+            <parameter name="hoursAtSea" type="Real" array="False"/>
+            <parameter name="iceUsed" type="String" array="False"/>
+        </parameters>
+        <body>
+            <declare name="freshClass" type="String" array="False" size=""/>
+            <declare name="effectiveHours" type="Real" array="False" size=""/>
+            <assign variable="effectiveHours" expression="hoursAtSea"/>
+            <if expression="iceUsed == &quot;N&quot;">
+                <then>
+                    <assign variable="effectiveHours" expression="hoursAtSea * 1.5"/>
+                </then>
+                <else/>
+            </if>
+            <if expression="species == &quot;BONGA&quot; or species == &quot;HERRING&quot;">
+                <then>
+                    <assign variable="effectiveHours" expression="effectiveHours + 2"/>
+                </then>
+                <else/>
+            </if>
+            <if expression="effectiveHours &lt;= 6">
+                <then>
+                    <assign variable="freshClass" expression="&quot;A-FRESH&quot;"/>
+                </then>
+                <else>
+                    <if expression="effectiveHours &lt;= 12">
+                        <then>
+                            <assign variable="freshClass" expression="&quot;B-SELL-FAST&quot;"/>
+                        </then>
+                        <else>
+                            <assign variable="freshClass" expression="&quot;C-PROCESS-NOW&quot;"/>
+                        </else>
+                    </if>
+                </else>
+            </if>
+        </body>
+    </function>
+    <function name="CreatLandingNotice" type="Boolean" variable="saved">
+        <parameters/>
+        <body>
+            <declare name="saved" type="Boolean" array="False" size=""/>
+            <declare name="fisherID" type="String" array="False" size=""/>
+            <declare name="pin" type="String" array="False" size=""/>
+            <declare name="storedID" type="String" array="False" size=""/>
+            <declare name="storedPin" type="String" array="False" size=""/>
+            <declare name="landingSite" type="String" array="False" size=""/>
+            <declare name="species" type="String" array="False" size=""/>
+            <declare name="iceUsed" type="String" array="False" size=""/>
+            <declare name="freshClass" type="String" array="False" size=""/>
+            <declare name="noticeID" type="String" array="False" size=""/>
+            <declare name="estimatedKg" type="Real" array="False" size=""/>
+            <declare name="hoursAtSea" type="Real" array="False" size=""/>
+            <assign variable="saved" expression="false"/>
+            <assign variable="storedID" expression="&quot;F001&quot;"/>
+            <assign variable="storedPin" expression="&quot;1234&quot;"/>
+            <output expression="&quot;Enter fisher ID&quot;" newline="True"/>
+            <input variable="fisherID"/>
+            <output expression="&quot;Enter PIN&quot;" newline="True"/>
+            <input variable="pin"/>
+            <if expression="fisherID == storedID And pin == storedPin">
+                <then>
+                    <output expression="&quot;Enter landing site&quot;" newline="True"/>
+                    <input variable="landingSite"/>
+                    <output expression="&quot;Enter species&quot;" newline="True"/>
+                    <input variable="species"/>
+                    <output expression="&quot;Enter estimated Kg&quot;" newline="True"/>
+                    <input variable="estimatedKg"/>
+                    <output expression="&quot;Enter hours at sea&quot;" newline="True"/>
+                    <input variable="hoursAtSea"/>
+                    <output expression="&quot;Ice used? Y or N&quot;" newline="True"/>
+                    <input variable="iceUsed"/>
+                    <if expression="estimatedKg &lt;= 0 or hoursAtSea &lt; 0">
+                        <then>
+                            <output expression="&quot;Invalid quatity or time&quot;" newline="True"/>
+                        </then>
+                        <else>
+                            <assign variable="freshClass" expression="AssessFreshness(species, hoursAtSea, iceUsed)"/>
+                            <assign variable="noticeID" expression="&quot;N001&quot;"/>
+                            <output expression="&quot;Notice &quot; &amp; noticeID &amp; &quot; saved. Class: &quot; &amp; freshClass" newline="True"/>
+                            <output expression="&quot;MatchBuyers will be called here&quot;" newline="True"/>
+                            <assign variable="saved" expression="true"/>
+                        </else>
+                    </if>
+                </then>
+                <else>
+                    <output expression="&quot;Login failed&quot;" newline="True"/>
+                </else>
+            </if>
+        </body>
+    </function>
+</flowgorithm>
